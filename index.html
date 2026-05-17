@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>RAOS Impor — Panduan Impor dengan Kalkulator & Konsekuensi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4e9 0%, #e2f0e8 100%); color: #1e3a3a; min-height: 100vh; }
+        .card-modern { background: white; border-radius: 32px; padding: 28px; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); border: 1px solid rgba(0, 0, 0, 0.03); }
+        .card-modern:hover { transform: translateY(-4px); box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.12); }
+        .btn-primary { background: linear-gradient(135deg, #2c5f6b 0%, #2c8f6e 100%); color: white; border: none; padding: 12px 28px; border-radius: 40px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary:hover { transform: scale(0.98); box-shadow: 0 8px 20px rgba(44, 95, 107, 0.3); }
+        .btn-outline { background: transparent; border: 1.5px solid #2c5f6b; color: #2c5f6b; padding: 10px 24px; border-radius: 40px; font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .btn-outline:hover { background: #e0f2e8; }
+        .btn-secondary { background: #e2e8f0; color: #1e3a3a; border: none; padding: 10px 20px; border-radius: 40px; font-weight: 500; cursor: pointer; }
+        .nav-modern { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(44, 95, 107, 0.15); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .logo { font-size: 1.8rem; font-weight: 800; background: linear-gradient(125deg, #2c5f6b, #3e9c6e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav-btn { background: transparent; border: none; padding: 10px 20px; border-radius: 40px; font-weight: 500; color: #2d5a62; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .nav-btn.active { background: #2c5f6b15; color: #2c5f6b; font-weight: 600; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; }
+        .phases-container { display: flex; flex-wrap: wrap; gap: 18px; margin: 32px 0; justify-content: center; }
+        .phase-card { flex: 1; min-width: 140px; background: white; border-radius: 28px; padding: 18px 12px; text-align: center; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+        .phase-card.active { border-color: #2c8f6e; background: #ffffff; box-shadow: 0 12px 24px -12px rgba(44, 143, 110, 0.25); transform: scale(1.02); }
+        .phase-icon { font-size: 2rem; margin-bottom: 8px; }
+        .checklist-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #e0efef; cursor: pointer; }
+        .checklist-item input { width: 22px; height: 22px; accent-color: #2c8f6e; cursor: pointer; }
+        .checklist-item .info-icon { margin-left: auto; color: #6b8c8c; font-size: 1rem; cursor: pointer; padding: 6px; border-radius: 50%; transition: 0.2s; }
+        .checklist-item .info-icon:hover { background: #e0efef; color: #1e3a3a; }
+        .hidden-page { display: none; }
+        .toast-msg { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1e2a32; color: white; padding: 12px 28px; border-radius: 60px; font-size: 0.85rem; z-index: 1000; white-space: nowrap; animation: fadeInOut 2.5s ease; }
+        @keyframes fadeInOut { 0% { opacity: 0; transform: translateX(-50%) translateY(20px); } 15% { opacity: 1; transform: translateX(-50%) translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; } }
+        .modal, .consequence-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content, .consequence-content { background: white; border-radius: 32px; padding: 32px; max-width: 500px; width: 90%; }
+        .info-modal { max-width: 500px; width: 90%; background: white; border-radius: 32px; padding: 24px; }
+        .progress-badge { background: #e0f2f1; border-radius: 20px; padding: 8px 16px; font-size: 0.8rem; }
+        .calc-result { background: #f0f9f4; border-radius: 20px; padding: 20px; margin-top: 20px; }
+        .calc-result p { margin: 8px 0; }
+        hr { margin: 16px 0; }
+        @media (max-width: 700px) { .phase-card { min-width: 110px; } .nav-btn span { display: none; } .nav-btn i { font-size: 1.4rem; } }
+        footer { background: #0e2a2e; border-radius: 32px 32px 0 0; padding: 32px; text-align: center; color: #9ab3b0; margin-top: 64px; }
+    </style>
+</head>
+<body>
+
+<div class="nav-modern">
+    <div class="nav-container">
+        <div class="logo"><i class="fas fa-boxes"></i> RAOS Impor</div>
+        <div class="nav-links">
+            <button class="nav-btn active" data-page="home"><i class="fas fa-home"></i> <span>Beranda</span></button>
+            <button class="nav-btn" data-page="roadmap"><i class="fas fa-map"></i> <span>Roadmap Impor</span></button>
+            <button class="nav-btn" data-page="calculator"><i class="fas fa-calculator"></i> <span>Kalkulator Bea</span></button>
+            <button class="nav-btn" data-page="incoterms"><i class="fas fa-scale-balanced"></i> <span>Incoterms</span></button>
+            <button class="nav-btn" data-page="doccheck"><i class="fas fa-file-alt"></i> <span>Cek Dokumen</span></button>
+            <button class="nav-btn" data-page="hscode"><i class="fas fa-microchip"></i> <span>AI HS Code</span></button>
+            <button class="nav-btn" data-page="analytics"><i class="fas fa-chart-line"></i> <span>Analisis</span></button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- MODAL LOGIN -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-id-card"></i> Mulai Impor</h3>
+            <p style="margin: 16px 0; color: #666;">Punya ID? <strong>Load</strong>. Baru? <strong>Buat ID</strong> baru.</p>
+            <input type="text" id="userIdInput" placeholder="Masukkan User ID" style="width:100%; padding: 14px; border-radius: 30px; border:1px solid #ccc; margin-bottom: 16px;">
+            <div style="display: flex; gap: 12px;">
+                <button id="loadUserBtn" class="btn-outline" style="flex:1;"><i class="fas fa-download"></i> Load ID</button>
+                <button id="newUserBtn" class="btn-primary" style="flex:1;"><i class="fas fa-plus"></i> Buat ID Baru</button>
+            </div>
+            <hr>
+            <p style="font-size: 12px; color: #999;"><i class="fas fa-cloud"></i> ID disimpan di cloud. ID impor diawali "IMP_".</p>
+        </div>
+    </div>
+
+    <!-- HOME -->
+    <div id="homePage">
+        <div class="card-modern" style="text-align: center;">
+            <h1 style="font-size: 2.5rem;">📦 Perjalanan Impor Pertamamu</h1>
+            <p style="margin: 16px 0;">Progres tersimpan di Cloud. Gunakan kalkulator bea masuk untuk estimasi biaya.</p>
+            <div style="margin-top: 20px;">
+                <div id="userInfoHome" style="background: #e0f2f1; border-radius: 24px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <span><i class="fas fa-user-circle"></i> <strong id="displayUserId">Belum login</strong></span>
+                    <button id="logoutBtnHome" class="btn-secondary" style="padding: 6px 16px;"><i class="fas fa-exchange-alt"></i> Ganti ID</button>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <button id="goToRoadmapHome" class="btn-primary"><i class="fas fa-map"></i> Lanjutkan Impor</button>
+                    <button id="saveManualBtn" class="btn-outline"><i class="fas fa-cloud-upload-alt"></i> Simpan ke Cloud</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROADMAP IMPOR -->
+    <div id="roadmapPage" class="hidden-page">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <h2><i class="fas fa-map-marked-alt"></i> Roadmap 7 Fase Impor</h2>
+            <div class="progress-badge"><strong>User ID:</strong> <span id="roadmapUserId">-</span></div>
+        </div>
+        <div class="phases-container" id="phasesGrid"></div>
+        <div id="phaseDetailPanel" class="card-modern" style="margin-top: 32px;"></div>
+        <div style="display: flex; justify-content: space-between; margin-top: 28px; flex-wrap: wrap; gap: 12px;">
+            <button id="saveProgressBtn" class="btn-outline"><i class="fas fa-save"></i> Simpan ke Cloud</button>
+            <button id="nextPhaseRoadmap" class="btn-primary"><i class="fas fa-arrow-right"></i> Tandai Fase Ini & Lanjut</button>
+        </div>
+    </div>
+
+    <!-- KALKULATOR BEA MASUK -->
+    <div id="calculatorPage" class="hidden-page">
+        <h2><i class="fas fa-calculator"></i> Kalkulator Bea Masuk Impor</h2>
+        <div class="card-modern">
+            <p style="margin-bottom: 16px;">Hitung estimasi Bea Masuk, PPN, dan PPh Impor (Pasal 22).</p>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                    <label>💰 Nilai CIF (Cost, Insurance, Freight) dalam USD</label>
+                    <input type="number" id="cifUsd" placeholder="Contoh: 10000" style="width:100%; padding: 12px; border-radius: 30px; border:1px solid #ccc;">
+                </div>
+                <div>
+                    <label>📊 Kurs USD (IDR) <span style="font-size:12px;">(misal 15800)</span></label>
+                    <input type="number" id="kursIdr" placeholder="Kurs BI" value="15800" style="width:100%; padding: 12px; border-radius: 30px; border:1px solid #ccc;">
+                </div>
+                <div>
+                    <label>🏷️ Tarif Bea Masuk (%) <span style="font-size:12px;">(default 10%, bisa ubah)</span></label>
+                    <input type="number" id="tarifBm" placeholder="%" value="10" step="0.5" style="width:100%; padding: 12px; border-radius: 30px; border:1px solid #ccc;">
+                </div>
+                <div>
+                    <label>🏢 Status Importir</label>
+                    <select id="jenisImportir" style="width:100%; padding: 12px; border-radius: 30px; border:1px solid #ccc;">
+                        <option value="api">Punya API (PPh 7,5%)</option>
+                        <option value="nonapi">Tidak Punya API (PPh 10%)</option>
+                    </select>
+                </div>
+                <button id="hitungBeaBtn" class="btn-primary"><i class="fas fa-calculator"></i> Hitung</button>
+                <div id="hasilBea" class="calc-result hidden"></div>
+            </div>
+            <div style="margin-top: 20px; background: #f0f7ff; border-radius: 20px; padding: 16px;">
+                <i class="fas fa-info-circle"></i> <strong>Catatan:</strong> PPN Impor = 11%, PPh Pasal 22 untuk importir dengan API = 7,5% dari nilai impor (CIF+BM); tanpa API = 10%. Belum termasuk sanksi/denda.
+            </div>
+        </div>
+    </div>
+
+    <!-- INCOTERMS, DOKUMEN, HS CODE, ANALYTICS sama seperti sebelumnya (disingkat) -->
+    <div id="incotermsPage" class="hidden-page">
+        <h2><i class="fas fa-scale-balanced"></i> Incoterms Visual</h2>
+        <div class="card-modern">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px;">
+                <button class="btn-outline incotermPick" data-term="EXW">EXW</button>
+                <button class="btn-outline incotermPick" data-term="FOB">✨ FOB</button>
+                <button class="btn-outline incotermPick" data-term="CIF">CIF</button>
+                <button class="btn-outline incotermPick" data-term="CFR">CFR</button>
+                <button class="btn-outline incotermPick" data-term="FCA">FCA</button>
+            </div>
+            <div id="incotermVisual" style="background: #eef5f2; border-radius: 48px; padding: 28px;">
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <div style="flex:1; text-align: center;"><i class="fas fa-building"></i><br><strong>Penjual</strong><br><span id="sellerRiskText">-</span></div>
+                    <div style="font-size: 2rem;">🚢➡️</div>
+                    <div style="flex:1; text-align: center;"><i class="fas fa-user-tie"></i><br><strong>Kamu (Importir)</strong><br><span id="buyerRiskText">-</span></div>
+                </div>
+                <div style="margin-top: 28px; background: white; border-radius: 24px; padding: 20px;">
+                    <strong id="incotermSelected">FOB</strong>
+                    <p id="incotermDetail"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="doccheckPage" class="hidden-page">
+        <h2><i class="fas fa-file-signature"></i> Cek Konsistensi Dokumen Impor</h2>
+        <div class="card-modern">
+            <input type="text" id="docName" placeholder="Nama barang" style="width:100%; padding: 14px; border-radius: 60px; margin-bottom:16px;">
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <input type="number" id="docQty" placeholder="Qty" style="flex:1; padding:12px; border-radius:60px;">
+                <input type="number" id="docWeight" placeholder="Berat (kg)" style="flex:1; padding:12px; border-radius:60px;">
+                <input type="number" id="docValue" placeholder="Nilai CIF (USD)" style="flex:1; padding:12px; border-radius:60px;">
+            </div>
+            <button id="checkDocBtnDetail" class="btn-primary" style="width:100%; margin-top:16px;">Periksa</button>
+            <div id="docResultPanel" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <div id="hscodePage" class="hidden-page">
+        <h2><i class="fas fa-brain"></i> AI HS Code & Lartas</h2>
+        <div class="card-modern">
+            <input type="text" id="aiHsInput" placeholder="Nama barang" style="width:100%; padding:14px; border-radius:60px;">
+            <button id="aiSearchBtn" class="btn-primary" style="margin-top:12px;">Cari</button>
+            <div id="aiResult" style="margin-top:20px;"></div>
+        </div>
+    </div>
+
+    <div id="analyticsPage" class="hidden-page">
+        <h2><i class="fas fa-chart-line"></i> Analisis Progres</h2>
+        <div class="card-modern" id="analyticsContent">Loading...</div>
+    </div>
+</div>
+<footer><i class="fas fa-cloud"></i> Cloud Progress • ImportPedia</footer>
+
+<script>
+// ==================== KONFIGURASI ====================
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwFqZa9bCYM6gR20NYXud-8hZWFS_bvXFf11ckNCYPl-TSe2iknms6tfIzp0AmooRmWOw/exec";
+
+let currentUserId = null;
+let faseChecklists = {1:[false,false,false,false],2:[false,false,false,false],3:[false,false,false,false],4:[false,false,false,false],5:[false,false,false,false],6:[false,false,false,false],7:[false,false,false,false]};
+let faseStartTimes = {1:null,2:null,3:null,4:null,5:null,6:null,7:null};
+let faseCompleteTimes = {1:null,2:null,3:null,4:null,5:null,6:null,7:null};
+let currentFase = 1;
+
+// Detail penjelasan (sama seperti sebelumnya, disederhanakan)
+const detailExplanations = {
+    "1_0":"Cek lartas barang impor di INSW.",
+    "1_1":"HS Code menentukan tarif BM. Gunakan fitur AI HS Code.",
+    "1_2":"Izin khusus dari BPOM/Kementan/Kemenperin wajib jika diperlukan.",
+    "1_3":"Hitung bea masuk via kalkulator Impopedia.",
+    "2_0":"NIB wajib. Daftar OSS.",
+    "2_1":"API (Angka Pengenal Impor) wajib untuk importir. Jika tidak punya, bisa gunakan jasa importir.",
+    "2_2":"NPWP wajib untuk perpajakan.",
+    "2_3":"Rekening devisa untuk pembayaran ke luar negeri.",
+    "3_0":"Kontrak penjualan mengikat secara hukum.",
+    "3_1":"Incoterms menentukan pembagian risiko.",
+    "3_2":"LC lebih aman, TT lebih cepat.",
+    "3_3":"Asuransi melindungi barang selama pengiriman.",
+    "4_0":"Bill of Lading adalah bukti kepemilikan.",
+    "4_1":"Invoice harus sesuai nilai sebenarnya.",
+    "4_2":"Packing List detail untuk bea cukai.",
+    "4_3":"Sertifikat asal bisa mengurangi bea masuk.",
+    "5_0":"PIB diajukan via CEISA.",
+    "5_1":"Gunakan kalkulator bea masuk di menu terpisah.",
+    "5_2":"HS Code harus valid.",
+    "5_3":"Nomor pendaftaran PIB wajib.",
+    "6_0":"Notifikasi kedatangan ke PPJK.",
+    "6_1":"Persiapan jika kena jalur merah.",
+    "6_2":"Bayar bea & pajak melalui bank persepsi.",
+    "6_3":"SPPB = izin keluar barang.",
+    "7_0":"Ambil barang dari pelabuhan.",
+    "7_1":"Arsip dokumen 5 tahun.",
+    "7_2":"Rekonsiliasi biaya impor.",
+    "7_3":"Distribusi ke pelanggan."
+};
+
+// ==================== CLOUD FUNCTIONS ====================
+function callGoogleAppsScript(action, data = {}, userIdParam = null) {
+    return new Promise((resolve, reject) => {
+        const callbackName = 'jsonp_callback_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+        const params = new URLSearchParams();
+        params.append('callback', callbackName);
+        params.append('action', action);
+        if (action === 'save') {
+            params.append('userId', data.userId || currentUserId || '');
+            for (let i=1; i<=7; i++) {
+                params.append(`fase${i}CompleteAt`, data[`fase${i}CompleteAt`] || '');
+                params.append(`fase${i}StartAt`, data[`fase${i}StartAt`] || '');
+            }
+        } else if (action === 'load') {
+            params.append('userId', userIdParam || data.userId || currentUserId || '');
+        }
+        const script = document.createElement('script');
+        script.src = `${SCRIPT_URL}?${params.toString()}`;
+        script.onerror = () => { delete window[callbackName]; document.body.removeChild(script); reject(new Error('Network error')); };
+        window[callbackName] = (response) => { delete window[callbackName]; document.body.removeChild(script); resolve(response); };
+        document.body.appendChild(script);
+    });
+}
+
+async function saveToCloud() { /* sama seperti sebelumnya, untuk ringkas tidak diubah */ 
+    if (!currentUserId) { showToast("Login dulu!", "warning"); return false; }
+    showToast("Menyimpan...", "info");
+    const payload = { userId: currentUserId };
+    for (let i=1;i<=7;i++) { payload[`fase${i}CompleteAt`]=faseCompleteTimes[i]||""; payload[`fase${i}StartAt`]=faseStartTimes[i]||""; }
+    try {
+        const result = await callGoogleAppsScript("save", payload);
+        if(result?.success) { showToast("✅ Tersimpan!", "success"); return true; }
+        else { showToast("Gagal: "+result?.error, "error"); return false; }
+    } catch(e) { showToast("Gagal koneksi", "error"); return false; }
+}
+
+async function loadFromCloud(userId) {
+    showToast("Mengambil data...", "info");
+    try {
+        const result = await callGoogleAppsScript("load", null, userId);
+        if (result?.success && result.userData) {
+            const data = result.userData;
+            for (let i=1;i<=7;i++) {
+                if(data[`fase${i}CompleteAt`]) { faseCompleteTimes[i]=data[`fase${i}CompleteAt`]; for(let j=0;j<4;j++) faseChecklists[i][j]=true; }
+                if(data[`fase${i}StartAt`]) faseStartTimes[i]=data[`fase${i}StartAt`];
+            }
+            saveChecklistState(); renderPhasesGrid(); renderPhaseDetail(currentFase);
+            showToast("Data dimuat!", "success"); return true;
+        } else { showToast("ID baru, mulai dari awal", "info"); return false; }
+    } catch(e) { showToast("Gagal load", "error"); return false; }
+}
+
+function generateUserId() { return `IMP_${Date.now()}_${Math.random().toString(36).substring(2,8).toUpperCase()}`; }
+function saveChecklistState() { if(currentUserId) { localStorage.setItem(`impor_${currentUserId}_checklists`, JSON.stringify(faseChecklists)); localStorage.setItem(`impor_${currentUserId}_startTimes`, JSON.stringify(faseStartTimes)); localStorage.setItem(`impor_${currentUserId}_completeTimes`, JSON.stringify(faseCompleteTimes)); } }
+function loadChecklistState() { if(currentUserId) { let c=localStorage.getItem(`impor_${currentUserId}_checklists`); if(c) faseChecklists=JSON.parse(c); let s=localStorage.getItem(`impor_${currentUserId}_startTimes`); if(s) faseStartTimes=JSON.parse(s); let co=localStorage.getItem(`impor_${currentUserId}_completeTimes`); if(co) faseCompleteTimes=JSON.parse(co); } }
+function isFaseComplete(fase) { return faseChecklists[fase] && faseChecklists[fase].every(v=>v===true); }
+function calculateDuration(fase) { if(faseStartTimes[fase] && faseCompleteTimes[fase]) { let start=new Date(faseStartTimes[fase]), end=new Date(faseCompleteTimes[fase]); return Math.round((end-start)/60000); } return 0; }
+
+function renderPhasesGrid() {
+    const phases = ['Persiapan','Legalitas','Negosiasi','Dokumen','PIB & BM','Pengiriman','Pasca'];
+    const container = document.getElementById('phasesGrid');
+    if(!container) return;
+    container.innerHTML = phases.map((name, idx) => { let n=idx+1, complete=isFaseComplete(n), active=(currentFase===n)?'active':'', icon=complete?'✅':(n===currentFase?'📍':'📌'), dur=calculateDuration(n), durText=dur>0?`<span style="font-size:10px;">⏱️ ${dur} mnt</span>`:''; return `<div class="phase-card ${active}" data-fase="${n}"><div class="phase-icon">${icon}</div><strong>Fase ${n}</strong><br>${name}${durText}${complete?'<span style="display:block; font-size:11px;">✓ selesai</span>':''}</div>`; }).join('');
+    document.querySelectorAll('.phase-card').forEach(el=>el.addEventListener('click',()=>{ currentFase=parseInt(el.dataset.fase); renderPhasesGrid(); renderPhaseDetail(currentFase); }));
+}
+function getChecklistItems(fase) {
+    const items={1:["Cek Lartas","Tentukan HS Code","Cek izin khusus","Estimasi bea masuk"],2:["NIB","API","NPWP","Rekening devisa"],3:["Kontrak","Incoterms","Metode bayar","Asuransi"],4:["Bill of Lading","Invoice","Packing List","Sertifikat asal"],5:["Siapkan PIB","Hitung BM","HS Code sesuai","Submit PIB"],6:["Notifikasi","Pemeriksaan","Bayar bea","SPPB"],7:["Ambil barang","Arsip","Rekonsiliasi","Distribusi"]};
+    return items[fase]||items[1];
+}
+function showDetailExplanation(text) { let d=document.createElement('div'); d.className='modal'; d.innerHTML=`<div class="info-modal"><h4>📘 Penjelasan</h4><p>${text}</p><button class="btn-outline" style="margin-top:20px;" onclick="this.closest('.modal').remove()">Tutup</button></div>`; document.body.appendChild(d); d.addEventListener('click',e=>{if(e.target===d)d.remove();}); }
+function renderPhaseDetail(fase) {
+    const panel=document.getElementById('phaseDetailPanel');
+    const items=getChecklistItems(fase);
+    const currentChecks=faseChecklists[fase];
+    let durInfo='';
+    if(calculateDuration(fase)>0) durInfo=`<div style="background:#10b98120; padding:12px; border-radius:20px;">✅ Fase selesai ${calculateDuration(fase)} menit</div>`;
+    else if(faseStartTimes[fase]) { let elapsed=Math.round((new Date()-new Date(faseStartTimes[fase]))/60000); durInfo=`<div style="background:#fef3c7; padding:12px;">⏳ Berjalan ${elapsed} menit</div>`; }
+    else durInfo=`<div style="background:#e0f2f5; padding:12px;">Centang pertama mulai waktu</div>`;
+    let html=`<h3>Fase ${fase}</h3>${durInfo}`;
+    items.forEach((item,idx)=>{ let ck=currentChecks[idx]; let key=`${fase}_${idx}`; let exp=detailExplanations[key]||"Informasi lebih lanjut hubungi mentor."; html+=`<div class="checklist-item" data-fase="${fase}" data-idx="${idx}"><input type="checkbox" ${ck?'checked':''}><label>${item}</label><i class="fas fa-info-circle info-icon" data-explanation="${exp.replace(/"/g,'&quot;')}"></i></div>`; });
+    panel.innerHTML=html;
+    document.querySelectorAll('#phaseDetailPanel .checklist-item input').forEach(cb=>cb.addEventListener('change',(e)=>{ let parent=cb.closest('.checklist-item'), faseNum=parseInt(parent.dataset.fase), idx=parseInt(parent.dataset.idx); faseChecklists[faseNum][idx]=cb.checked; if(cb.checked && !faseStartTimes[faseNum]) { faseStartTimes[faseNum]=new Date().toISOString(); showToast(`⏰ Mulai Fase ${faseNum}`, "info"); } if(isFaseComplete(faseNum) && !faseCompleteTimes[faseNum]) { faseCompleteTimes[faseNum]=new Date().toISOString(); showToast(`🎉 Fase ${faseNum} selesai!`, "success"); saveToCloud(); } saveChecklistState(); renderPhasesGrid(); renderPhaseDetail(currentFase); }));
+    document.querySelectorAll('#phaseDetailPanel .info-icon').forEach(icon=>icon.addEventListener('click',(e)=>{ e.stopPropagation(); showDetailExplanation(icon.getAttribute('data-explanation')); }));
+}
+function showToast(msg) { let t=document.createElement('div'); t.className='toast-msg'; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+function updateAnalytics() { /* sederhana, tidak diubah */ let container=document.getElementById('analyticsContent'); if(!container) return; let comp=0; for(let i=1;i<=7;i++) if(isFaseComplete(i)) comp++; container.innerHTML=`<div style="text-align:center"><h3>Progres: ${comp}/7 fase selesai</h3><button id="exportReportBtn" class="btn-outline">Export JSON</button></div>`; document.getElementById('exportReportBtn')?.addEventListener('click',()=>{ let report={userId:currentUserId,completedFases:comp}; let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'})); a.download=`impor_report_${currentUserId}.json`; a.click(); }); }
+
+// ==================== KALKULATOR BEA MASUK ====================
+document.getElementById('hitungBeaBtn')?.addEventListener('click', () => {
+    let cifUsd = parseFloat(document.getElementById('cifUsd').value);
+    let kurs = parseFloat(document.getElementById('kursIdr').value);
+    let tarifBm = parseFloat(document.getElementById('tarifBm').value);
+    let jenis = document.getElementById('jenisImportir').value;
+    if (isNaN(cifUsd) || isNaN(kurs) || isNaN(tarifBm) || cifUsd<=0) {
+        showToast("Isi nilai CIF yang valid!");
+        return;
+    }
+    let cifIdr = cifUsd * kurs;
+    let beaMasuk = cifIdr * (tarifBm / 100);
+    let nilaiImpor = cifIdr + beaMasuk;
+    let ppn = nilaiImpor * 0.11;
+    let pphRate = (jenis === 'api') ? 0.075 : 0.10;
+    let pph = nilaiImpor * pphRate;
+    let total = beaMasuk + ppn + pph;
+    document.getElementById('hasilBea').innerHTML = `
+        <div class="calc-result">
+            <h4>💰 Estimasi Pabean</h4>
+            <p><strong>CIF (IDR):</strong> Rp ${cifIdr.toLocaleString()}</p>
+            <p><strong>Bea Masuk (${tarifBm}%):</strong> Rp ${beaMasuk.toLocaleString()}</p>
+            <p><strong>Nilai Impor (CIF+BM):</strong> Rp ${nilaiImpor.toLocaleString()}</p>
+            <p><strong>PPN 11%:</strong> Rp ${ppn.toLocaleString()}</p>
+            <p><strong>PPh Pasal 22 (${pphRate*100}%):</strong> Rp ${pph.toLocaleString()}</p>
+            <hr>
+            <p><strong>Total Pajak + Bea:</strong> Rp ${total.toLocaleString()}</p>
+            <small style="color:#666;">*Belum termasuk biaya lain seperti handling, storage, dll.</small>
+        </div>
+    `;
+    document.getElementById('hasilBea').classList.remove('hidden');
+});
+
+// ==================== KONSEKUENSI FASE BELUM LENGKAP ====================
+function showConsequenceModal(faseNum, uncheckedItems) {
+    const faseNames = ['Persiapan','Legalitas','Negosiasi','Dokumen','PIB & BM','Pengiriman','Pasca'];
+    const consequences = {
+        1: "❌ Konsekuensi: Tidak tahu larangan (Lartas) bisa menyebabkan barang ditahan atau denda. HS Code salah = bea masuk tidak sesuai. Izin khusus tidak diurus = barang tidak bisa dikeluarkan dari Bea Cukai. Estimasi bea salah = kekurangan biaya dan penalti.",
+        2: "❌ Konsekuensi: Tanpa NIB/API, Anda tidak boleh mengimpor sendiri (harus pakai jasa importir). NPWP wajib untuk perpajakan. Rekening devisa diperlukan bayar ke eksportir. Solusi: Gunakan jasa importir (undername) sambil mengurus legalitas.",
+        3: "❌ Konsekuensi: Tanpa kontrak, sengketa sulit dibuktikan. Incoterms tidak jelas = risiko kerugian. Metode bayar tidak aman bisa kena penipuan. Tanpa asuransi = risiko kerusakan ditanggung sendiri.",
+        4: "❌ Konsekuensi: Bill of Lading tidak sesuai nama = klaim ditolak. Invoice/Packing list beda = pemeriksaan fisik dan penundaan. Sertifikat asal tidak ada = kehilangan fasilitas bea masuk.",
+        5: "❌ Konsekuensi: PIB salah atau terlambat = denda administrasi. Perhitungan BM kurang = sanksi 100% dari kekurangan. HS Code tidak sesuai = perubahan penetapan tarif dan denda.",
+        6: "❌ Konsekuensi: Tidak memberi tahu kedatangan = barang ditimbun, biaya storage mahal. Pemeriksaan (jalur merah) tanpa persiapan = barang tertahan berminggu. Bayar bea telat = denda. Tanpa SPPB = barang tidak bisa dikeluarkan.",
+        7: "❌ Konsekuensi: Tidak arsip = kesulitan audit. Rekonsiliasi tidak dilakukan = kerugian tidak terdeteksi. Distribusi terlambat = komplain customer."
+    };
+    const solutions = {
+        1: "✅ Solusi: Gunakan fitur AI HS Code & cek INSW. Hitung bea pakai kalkulator kami. Urus izin khusus melalui OSS.",
+        2: "✅ Solusi: Jika belum punya API, gunakan jasa importir resmi (Undername) untuk sementara. Segera daftarkan NIB dan API melalui OSS.",
+        3: "✅ Solusi: Gunakan kontrak standar, pilih Incoterms FOB dan metode LC. Asuransi bisa via freight forwarder.",
+        4: "✅ Solusi: Minta draft dokumen ke eksportir sebelum pengiriman, pastikan semua data sama persis.",
+        5: "✅ Solusi: Gunakan jasa PPJK (Customs Broker) yang profesional untuk pengajuan PIB.",
+        6: "✅ Solusi: Koordinasi dengan PPJK untuk memonitor kedatangan, siapkan dana untuk bayar bea, pastikan SPPB keluar sebelum ambil barang.",
+        7: "✅ Solusi: Buat folder arsip digital, rekap semua biaya di spreadsheet, segera distribusi dengan jasa logistik lokal."
+    };
+    let itemsHtml = "<ul style='margin-left:20px;'>" + uncheckedItems.map(t => `<li>❌ ${t}</li>`).join('') + "</ul>";
+    let modalDiv = document.createElement('div');
+    modalDiv.className = 'consequence-modal';
+    modalDiv.innerHTML = `
+        <div class="consequence-content">
+            <h3><i class="fas fa-exclamation-triangle"></i> Checklist Fase ${faseNum} (${faseNames[faseNum-1]}) Belum Lengkap</h3>
+            <p>Anda belum mencentang item berikut:</p>
+            ${itemsHtml}
+            <div style="background:#ffefef; padding: 12px; border-radius: 16px; margin: 16px 0;">
+                <strong>⚠️ Konsekuensi potensial:</strong><br> ${consequences[faseNum] || "Langkah ini penting untuk kelancaran impor."}
+            </div>
+            <div style="background:#e0f2e8; padding: 12px; border-radius: 16px; margin: 16px 0;">
+                <strong>💡 Solusi yang bisa dilakukan:</strong><br> ${solutions[faseNum] || "Selesaikan checklist di atas terlebih dahulu."}
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+                <button class="btn-outline" id="backBtnModal">Kembali & Lengkapi</button>
+                <button class="btn-primary" id="continueAnywayBtn">Tetap Lanjutkan</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modalDiv);
+    document.getElementById('backBtnModal').onclick = () => modalDiv.remove();
+    document.getElementById('continueAnywayBtn').onclick = () => {
+        modalDiv.remove();
+        // lanjutkan pindah fase meskipun belum lengkap
+        if(currentFase < 7) { currentFase++; renderPhasesGrid(); renderPhaseDetail(currentFase); showToast(`Pindah ke Fase ${currentFase} (walau ada checklist belum)`, "info"); }
+        else showToast("Anda sudah di fase terakhir.", "info");
+    };
+}
+
+// OVERRIDE nextPhaseRoadmap
+document.getElementById('nextPhaseRoadmap')?.addEventListener('click', () => {
+    let faseNum = currentFase;
+    let items = getChecklistItems(faseNum);
+    let unchecked = [];
+    for (let i=0; i<items.length; i++) {
+        if (!faseChecklists[faseNum][i]) unchecked.push(items[i]);
+    }
+    if (unchecked.length > 0) {
+        // tampilkan modal konsekuensi + solusi, beri opsi lanjut
+        showConsequenceModal(faseNum, unchecked);
+    } else {
+        // semua sudah checklist, lanjut normal
+        if (isFaseComplete(faseNum) && !faseCompleteTimes[faseNum]) {
+            faseCompleteTimes[faseNum] = new Date().toISOString();
+            showToast(`🎉 Fase ${faseNum} selesai!`, "success");
+            saveToCloud();
+        }
+        if (faseNum < 7) { currentFase++; renderPhasesGrid(); renderPhaseDetail(currentFase); showToast(`Pindah ke Fase ${currentFase}`, "info"); }
+        else showToast("✨ Semua fase impor selesai! Selamat!", "success");
+    }
+});
+
+// ==================== LOGIN & NAVIGASI ====================
+function loginWithUserId(userId) { currentUserId=userId; loadChecklistState(); document.getElementById('displayUserId').innerHTML=`<i class="fas fa-user-circle"></i> ${userId}`; document.getElementById('roadmapUserId').innerText=userId; document.getElementById('userModal').style.display='none'; loadFromCloud(userId).then(()=>{ renderPhasesGrid(); renderPhaseDetail(currentFase); updateAnalytics(); }); }
+document.getElementById('newUserBtn')?.addEventListener('click',()=>loginWithUserId(generateUserId()));
+document.getElementById('loadUserBtn')?.addEventListener('click',()=>{ let id=document.getElementById('userIdInput').value.trim(); if(id) loginWithUserId(id); else showToast("Masukkan ID"); });
+document.getElementById('logoutBtnHome')?.addEventListener('click',()=>{ currentUserId=null; document.getElementById('userModal').style.display='flex'; });
+document.getElementById('goToRoadmapHome')?.addEventListener('click',()=>{ if(currentUserId) document.querySelector('[data-page="roadmap"]')?.click(); else showToast("Login dulu"); });
+document.getElementById('saveManualBtn')?.addEventListener('click',()=>saveToCloud());
+document.getElementById('saveProgressBtn')?.addEventListener('click',()=>saveToCloud());
+
+const pages = ['home','roadmap','calculator','incoterms','doccheck','hscode','analytics'];
+document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{ let pid=btn.dataset.page; if(!currentUserId && pid!=='home'){ showToast("Login dulu!"); return; } pages.forEach(p=>document.getElementById(p+'Page')?.classList.add('hidden-page')); document.getElementById(pid+'Page')?.classList.remove('hidden-page'); document.querySelectorAll('.nav-btn').forEach(l=>l.classList.remove('active')); btn.classList.add('active'); if(pid==='roadmap') { renderPhasesGrid(); renderPhaseDetail(currentFase); } if(pid==='analytics') updateAnalytics(); }));
+
+// Incoterms
+const incotermDb={EXW:{seller:"Barang di gudang eksportir", buyer:"Kamu tanggung sejak dari sana", desc:"Kamu urus semua"}, FOB:{seller:"Sampai kapal di asal", buyer:"Setelah kapal berlayar", desc:"✨ Rekomendasi"}, CIF:{seller:"Sampai pelabuhan tujuan + asuransi", buyer:"Sesudah tiba", desc:"Eksportir bayar ongkir"}, CFR:{seller:"Sampai pelabuhan tujuan (tanpa asuransi)", buyer:"Asuransi sendiri", desc:"Tanpa asuransi"}, FCA:{seller:"Serah ke carrier", buyer:"Setelah diserah", desc:"Flexible"}};
+function updateIncoterm(term){ document.getElementById('sellerRiskText').innerHTML=incotermDb[term].seller; document.getElementById('buyerRiskText').innerHTML=incotermDb[term].buyer; document.getElementById('incotermSelected').innerHTML=term; document.getElementById('incotermDetail').innerHTML=incotermDb[term].desc; }
+document.querySelectorAll('.incotermPick').forEach(btn=>btn.addEventListener('click',()=>updateIncoterm(btn.dataset.term))); updateIncoterm('FOB');
+
+// Dokumen checker sederhana
+document.getElementById('checkDocBtnDetail')?.addEventListener('click',()=>{ let name=document.getElementById('docName').value, qty=parseFloat(document.getElementById('docQty').value), w=parseFloat(document.getElementById('docWeight').value), val=parseFloat(document.getElementById('docValue').value); if(!name||isNaN(qty)||isNaN(w)||isNaN(val)){ document.getElementById('docResultPanel').innerHTML='<div style="color:red">Isi lengkap</div>'; return; } let ratio=w/qty; let status=(ratio>0.1 && ratio<1000)?'wajar':'periksa'; document.getElementById('docResultPanel').innerHTML=`<div>Nama: ${name}<br>Rasio berat/unit: ${ratio.toFixed(2)} kg → ${status}<br>Pastikan sama di semua dokumen.</div>`; });
+
+// AI HS Code sederhana
+document.getElementById('aiSearchBtn')?.addEventListener('click',()=>{ let input=document.getElementById('aiHsInput').value.toLowerCase(); if(!input){ document.getElementById('aiResult').innerHTML='<div>Masukkan barang</div>'; return; } let hs="??", lartas="Cek manual"; if(input.includes("mesin")) hs="84xx"; else if(input.includes("gandum")) hs="1001.99"; else hs="Silakan cek INSW"; document.getElementById('aiResult').innerHTML=`<div>Estimasi HS: ${hs}<br>Lartas: ${lartas}<br><a href="https://insw.go.id/intr" target="_blank">Cek resmi</a></div>`; });
+
+if (!currentUserId) document.getElementById('userModal').style.display = 'flex';
+</script>
+</body>
+</html>
